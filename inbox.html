@@ -8,7 +8,7 @@ textarea{min-height:220px}button,a.b{display:inline-block;background:#3b82f6;col
 </style></head><body>
 <h1>📥 칼럼 붙여넣기</h1>
 <p><small>칼럼·기사 요약을 붙여 넣고 <b>올리기</b> 버튼만 누르세요. 이 휴대폰에서 암호화한 뒤 바로 보내요. 원문은 공개되지 않고, 다음 날 아침 브리핑에 반영돼요.</small></p>
-<label for="d">반영할 브리핑 날짜</label><input id="d" type="date">
+<label for="d">반영할 브리핑 날짜</label><input id="d" type="date"><div id="hint" style="margin-top:4px;color:#8bd;font-size:13px"></div>
 <label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="off" placeholder="보관함 비밀번호">
 <label for="t">내용 (매체명과 칼럼 이름을 앞에 적으면 좋아요)</label>
 <textarea id="t" placeholder="예) [중앙일보 분수대] ... 본문 또는 요약 ..."></textarea>
@@ -37,10 +37,13 @@ textarea{min-height:220px}button,a.b{display:inline-block;background:#3b82f6;col
 const $=s=>document.querySelector(s);
 const REPO="eaglerex/morning-prism";
 const kst=new Date(Date.now()+9*3600e3);const h=kst.getUTCHours();
-const base=new Date(kst.getTime()+(h>=15?24*3600e3:0));
+const mnt=kst.getUTCMinutes();const late=h>11||(h===11&&mnt>=50);const base=new Date(kst.getTime()+(late?24*3600e3:0));
 $("#d").value=base.toISOString().slice(0,10);
 try{const s=JSON.parse(localStorage.getItem("mp_settings")||"{}");if(s.pw)$("#pw").value=s.pw}catch(e){}
 const getTok=()=>{try{return localStorage.getItem("mp_gh")||""}catch(e){return ""}};
+const today=kst.toISOString().slice(0,10);
+function hint(){const d=$("#d").value;const early=h<5||(h===5&&mnt<30);$("#hint").textContent=d===today&&early?"오늘 오전판(아침 5시 40분 작업)에 반영돼요.":d===today?(late?"오늘 날짜는 오후판 작업(낮 12시) 이후라 반영되지 않을 수 있어요.":"오늘 오후판(낮 1시경)에 반영돼요."):"해당 날짜 오전판(아침 5시 40분 작업)에 반영돼요."}
+$("#d").onchange=hint;hint();
 function refresh(){const has=!!getTok();$("#up").style.display=has?"":"none";$("#manual").style.display=has?"none":"block";$("#setup").open=!has;$("#deltok").style.display=has?"":"none"}
 refresh();
 // 공유(Share)로 넘어온 내용 채우기
