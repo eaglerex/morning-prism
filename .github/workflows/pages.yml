@@ -37,6 +37,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html sw.js manifest.webmanifest icon-192.png icon-512.png check.html voices.html inbox.html _site/
+          cp -r demo _site/demo
           if [ -d _samples ]; then cp -r _samples _site/samples; fi
           cp -r briefings _site/briefings
           if [ -d _audio ]; then cp -r _audio _site/audio; fi

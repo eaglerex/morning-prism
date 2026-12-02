@@ -17,8 +17,11 @@ FAKE = os.environ.get("FAKE_TTS") == "1"   # 시험용(소리 대신 톤)
 if not PW:
     print("BRIEFING_PASSWORD 가 없습니다"); sys.exit(1)
 
-def key_for(salt, iters):
-    return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=iters).derive(PW.encode())
+DEMO_ID = "sample-20261122"           # 체험(샘플) 브리핑: 누구나 들을 수 있도록 공개 비밀번호 사용
+DEMO_PW = "morning-prism-demo"
+
+def key_for(salt, iters, pw=None):
+    return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=iters).derive((pw or PW).encode())
 
 def load_brief(d):
     j = json.load(open(f"briefings/{d}.enc.json", encoding="utf8"))
@@ -51,22 +54,23 @@ async def tts_one(text, path):
         await asyncio.sleep(2)
     raise RuntimeError(f"음성 생성 실패: {last}")
 
-async def make_day(d):
+async def make_day(d, b=None, pw=None):
     import hashlib
     dst = os.path.join(OUT, d)
     mf = os.path.join(dst, "manifest.json")
-    b = load_brief(d)
+    demo = b is not None
+    if b is None: b = load_brief(d)
     chash = hashlib.sha256(json.dumps(b, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
     if os.path.exists(mf):
         old = json.load(open(mf))
-        newest = d == json.load(open("briefings/index.json"))["dates"][0]
+        newest = (not demo) and d == json.load(open("briefings/index.json"))["dates"][0]
         same = (old.get("voice"), old.get("rate"), old.get("pitch"), old.get("hash")) == (VOICE, RATE, PITCH, chash)
         if same or (not newest and old.get("hash") == chash):
             print(d, "이미 있음"); return
     tmp = tempfile.mkdtemp()
     iters = 300000
     salt = os.urandom(16)
-    k = key_for(salt, iters)
+    k = key_for(salt, iters, pw)
     os.makedirs(dst + ".part", exist_ok=True)
     man = {"v": 1, "id": d, "iter": iters, "salt": base64.b64encode(salt).decode(), "voice": VOICE, "rate": RATE, "pitch": PITCH, "hash": chash, "tracks": []}
     for ti, tr in enumerate(b["tracks"]):
@@ -107,7 +111,7 @@ async def main():
     os.makedirs(OUT, exist_ok=True)
     dates = json.load(open("briefings/index.json"))["dates"][:DAYS]
     for d in os.listdir(OUT):
-        if d not in dates and not d.endswith(".part"):
+        if d not in dates and d != DEMO_ID and not d.endswith(".part"):
             shutil.rmtree(os.path.join(OUT, d), ignore_errors=True)
     for d in dates:
         try:
@@ -115,5 +119,11 @@ async def main():
         except Exception as e:
             print("실패", d, e)
             shutil.rmtree(os.path.join(OUT, d + ".part"), ignore_errors=True)
+    if os.path.exists("demo/sample.json"):   # 체험판 음성(공개 비밀번호)
+        try:
+            await make_day(DEMO_ID, b=json.load(open("demo/sample.json", encoding="utf8")), pw=DEMO_PW)
+        except Exception as e:
+            print("체험판 실패", e)
+            shutil.rmtree(os.path.join(OUT, DEMO_ID + ".part"), ignore_errors=True)
 
 asyncio.run(main())
