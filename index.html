@@ -113,6 +113,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <h2>출근길 브리핑을 준비하세요</h2>
     <p>샘플로 바로 들어보거나, 아래 입력창에 조간 사설·기사를 붙여넣어 브리핑을 만드세요.</p>
     <button class="btn primary" id="btnSample2">오늘의 샘플 브리핑 불러오기</button>
+    <p class="hint">비밀번호나 API 키 없이 위 버튼만 누르면 체험할 수 있습니다.</p>
   </div>
   <details class="panel" id="archPanel" open>
     <summary>📚 보관함 (매일 아침 자동 업데이트)</summary>
@@ -202,6 +203,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <script>
 window.addEventListener("error",function(e){try{var d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#7f1d1d;color:#fff;padding:10px;font-size:14px";d.textContent="오류: "+(e.message||"스크립트 로드 실패")+(e.lineno?" (줄 "+e.lineno+")":"");document.body.appendChild(d)}catch(x){}});
 </script>
+<footer class="hint" style="max-width:920px;margin:24px auto 40px;padding:0 16px;line-height:1.6">
+  <b>⚠ 저작권 안내</b> — 체험판 대본은 직접 작성한 요약입니다. 신문 기사·사설·칼럼의 저작권은 각 언론사와 필자에게 있습니다.
+  직접 입력 모드에 붙여 넣은 기사는 본인 기기와 본인의 API 키로만 처리되며, 학습·연구 목적의 개인 이용 범위에서만 사용하시고 외부에 공개하거나 재배포하지 마세요.
+  이 앱은 수업 과제 제출물입니다. · <a href="https://github.com/eaglerex/morning-prism" target="_blank" rel="noopener" style="color:var(--muted)">소스 코드(GitHub)</a>
+</footer>
 <script>
 "use strict";
 /* ============ 유틸 ============ */
@@ -647,7 +653,7 @@ async function loadSample(){
   archMsg(aMan?"체험판을 열었습니다. (남성 아나운서 음성 · 비밀번호 필요 없음)":"체험판을 열었습니다. (기기 음성으로 재생)");
 }
 function init(){
-  $("#dateLabel").textContent=new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"})+" · v12";
+  $("#dateLabel").textContent=new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"})+" · v13";
   [0.8,1.0,1.2,1.5].forEach(r=>{const c=document.createElement("button");c.className="chip";c.dataset.r=r;c.textContent=r.toFixed(1)+"x";c.onclick=()=>setRate(r);$("#speeds").append(c)});
   $("#btnSample").onclick=loadSample;$("#btnSample2").onclick=loadSample;
   $("#btnGen").onclick=generate;$("#btnClear").onclick=()=>{$("#paste").value="";setStatus("")};
